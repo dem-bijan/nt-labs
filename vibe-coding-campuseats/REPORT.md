@@ -3,6 +3,7 @@
 Student: `<your name>`, INPT, Nouvelles tendances IT (ASEDS 3), 2026/2027
 
 Repository: https://github.com/dem-bijan/nt-labs (folder `vibe-coding-campuseats`)
+
 Jira: project CE, board "CE board", sprint "CE Sprint 1"
 
 ## 1. What was built
@@ -53,12 +54,17 @@ Order request and response:
 
 ```
 POST /api/orders/
-{"restaurant_id": 1, "items": [{"menu_item_id": 1, "quantity": 2},
-                               {"menu_item_id": 2, "quantity": 1}]}
--> 201
-{"id": 4, "restaurant_id": 1, "status": "PENDING", "total_centimes": 8200,
- "items": [{"menu_item_id": 1, "name": "Tajine poulet", "unit_price_centimes": 3500, "quantity": 2},
-           {"menu_item_id": 2, "name": "Harira", "unit_price_centimes": 1200, "quantity": 1}]}
+{"restaurant_id": 1,
+ "items": [{"menu_item_id": 1, "quantity": 2},
+           {"menu_item_id": 2, "quantity": 1}]}
+
+201
+{"id": 4, "restaurant_id": 1, "status": "PENDING",
+ "total_centimes": 8200,
+ "items": [{"menu_item_id": 1, "name": "Tajine poulet",
+            "unit_price_centimes": 3500, "quantity": 2},
+           {"menu_item_id": 2, "name": "Harira",
+            "unit_price_centimes": 1200, "quantity": 1}]}
 ```
 
 ## 3. Skills and conventions
