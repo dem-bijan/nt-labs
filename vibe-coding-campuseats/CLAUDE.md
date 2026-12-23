@@ -36,6 +36,9 @@ Food-ordering app for a university campus. Four services behind an API gateway.
   Docker uses Postgres.
 - Money is stored as an integer number of centimes, never as a float.
 - Secrets only via environment variables; never commit .env.
+- Calls between services use httpx with a 3 second timeout. If the other
+  service does not answer, return 503 <SERVICE>_UNAVAILABLE; if it answers
+  with an error or bad JSON, return 502 <SERVICE>_ERROR. Never return 500.
 
 ## Commands
 - make install   — install dev dependencies
