@@ -50,6 +50,7 @@ services:
       - "8002:8002"
     environment:
       DATABASE_URL: postgresql+psycopg://campuseats:campuseats@catalog-db:5432/catalog_db
+      SEED_DEMO_DATA: "1"
     depends_on:
       catalog-db:
         condition: service_healthy
