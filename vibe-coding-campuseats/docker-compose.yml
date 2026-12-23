@@ -24,7 +24,7 @@ services:
     build: ./services/user
     # No host port: callers must go through the gateway, which sets X-User-Id.
     environment:
-      DATABASE_URL: postgresql+psycopg://campuseats:campuseats@user-db:5432/user_db
+      DATABASE_URL: postgresql+psycopg://campuseats:${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}@user-db:5432/user_db
       JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env and set JWT_SECRET}
     depends_on:
       user-db:
@@ -34,7 +34,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: campuseats
-      POSTGRES_PASSWORD: campuseats
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
       POSTGRES_DB: user_db
     volumes:
       - user-db-data:/var/lib/postgresql/data
@@ -49,7 +49,7 @@ services:
     ports:
       - "8002:8002"
     environment:
-      DATABASE_URL: postgresql+psycopg://campuseats:campuseats@catalog-db:5432/catalog_db
+      DATABASE_URL: postgresql+psycopg://campuseats:${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}@catalog-db:5432/catalog_db
       SEED_DEMO_DATA: "1"
     depends_on:
       catalog-db:
@@ -59,7 +59,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: campuseats
-      POSTGRES_PASSWORD: campuseats
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
       POSTGRES_DB: catalog_db
     volumes:
       - catalog-db-data:/var/lib/postgresql/data
@@ -73,7 +73,7 @@ services:
     build: ./services/order
     # No host port: callers must go through the gateway, which sets X-User-Id.
     environment:
-      DATABASE_URL: postgresql+psycopg://campuseats:campuseats@order-db:5432/order_db
+      DATABASE_URL: postgresql+psycopg://campuseats:${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}@order-db:5432/order_db
       CATALOG_URL: http://catalog:8002
     depends_on:
       order-db:
@@ -83,7 +83,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: campuseats
-      POSTGRES_PASSWORD: campuseats
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
       POSTGRES_DB: order_db
     volumes:
       - order-db-data:/var/lib/postgresql/data

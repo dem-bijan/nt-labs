@@ -38,7 +38,7 @@ You need Git, Python 3.12+, Docker Desktop and `make`
 ```bash
 git clone <your-fork-url> campuseats
 cd campuseats
-cp .env.example .env          # then put a random string in JWT_SECRET
+cp .env.example .env          # then set JWT_SECRET and POSTGRES_PASSWORD
 python -m venv .venv
 source .venv/bin/activate     # Windows: .venv\Scripts\activate
 make install
