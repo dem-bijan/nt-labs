@@ -2,6 +2,8 @@
 
 Student: `<your name>`, INPT, Nouvelles tendances IT (ASEDS 3), 2026/2027
 
+Repository: https://github.com/dem-bijan/nt-labs (folder `agentic-ai-lab`)
+
 ## 1. Versions
 
 | Component | Version |
@@ -20,7 +22,9 @@ Student: `<your name>`, INPT, Nouvelles tendances IT (ASEDS 3), 2026/2027
 
 ## 2. Architecture
 
-See `docs/architecture.svg`. The Streamlit GUI posts `{customer, event, message}` to the n8n
+![Architecture and tool permissions](docs/architecture.png)
+
+The Streamlit GUI posts `{customer, event, message}` to the n8n
 webhook `customer`. n8n is the coordinator. It:
 
 1. validates the body (customer A or B, non-empty event, message of 1 to 500 characters) and
