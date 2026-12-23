@@ -24,6 +24,7 @@ client ──► gateway (8000) ──► user (8001)          ──► user_db
 | `skills/` | Claude skills: `new-service`, `work-ticket`, `api-contract-check` |
 | `docs/jira/` | The CE tickets, the contract check for CE-4 and the review |
 | `REPORT.md`, `docs/poc-run.md` | Report and the live run through the gateway |
+| `docs/prompt-log.md`, `docs/reflection.md` | Prompt log for CE-4 and CE-5, and the reflection |
 | `docs/ticket-template.md` | How to write a Jira ticket for this project |
 | `CLAUDE.md` | Architecture and conventions; load it into your Claude Project |
 | `docker-compose.yml` | Gateway, services, one Postgres per service, RabbitMQ |
