@@ -22,8 +22,7 @@ services:
 
   user:
     build: ./services/user
-    ports:
-      - "8001:8001"
+    # No host port: callers must go through the gateway, which sets X-User-Id.
     environment:
       DATABASE_URL: postgresql+psycopg://campuseats:campuseats@user-db:5432/user_db
       JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env and set JWT_SECRET}
@@ -72,8 +71,7 @@ services:
 
   order:
     build: ./services/order
-    ports:
-      - "8003:8003"
+    # No host port: callers must go through the gateway, which sets X-User-Id.
     environment:
       DATABASE_URL: postgresql+psycopg://campuseats:campuseats@order-db:5432/order_db
       CATALOG_URL: http://catalog:8002

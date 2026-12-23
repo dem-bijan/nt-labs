@@ -39,6 +39,11 @@ Food-ordering app for a university campus. Four services behind an API gateway.
 - Calls between services use httpx with a 3 second timeout. If the other
   service does not answer, return 503 <SERVICE>_UNAVAILABLE; if it answers
   with an error or bad JSON, return 502 <SERVICE>_ERROR. Never return 500.
+- Integer ids in paths, bodies and headers are checked to be between 1 and
+  2147483647 (Postgres INTEGER). Bigger values crash Postgres but pass in
+  SQLite tests.
+- A service that reads X-User-Id is not published on a host port in
+  docker-compose.yml, so the header can only come from the gateway.
 
 ## Commands
 - make install   — install dev dependencies

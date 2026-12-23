@@ -79,3 +79,8 @@ def test_seed_runs_once(client):
         seed_demo_data(db)
     assert len(client.get("/restaurants").json()) == 2
 
+
+def test_restaurant_id_out_of_integer_range_is_422(client):
+    response = client.get("/restaurants/99999999999/menu")
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"

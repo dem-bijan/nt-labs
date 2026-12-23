@@ -63,3 +63,13 @@ template **so that** ordering stories can be built.
 - Without a token the gateway returns 401 `UNAUTHORIZED`.
 
 **Out of scope**: filtering, pagination, changing status.
+
+## Bugs found in review (part 5)
+
+| Bug | Found by | Status |
+| --- | --- | --- |
+| Order container crashed on start: `httpx` was only a dev dependency, tests passed because `requirements-dev.txt` installs it | `docker compose up` | Fixed in order/pyproject.toml |
+| `GET /api/restaurants/99999999999/menu` returned 500 (Postgres INTEGER overflow); SQLite tests could not see it | Attack list, run against Docker | Fixed: ids limited to 1..2147483647 in catalog and order |
+| Order and user services were published on host ports, so anyone on the machine could call them directly with any `X-User-Id` and read another student's orders | Attack list | Fixed: no host port for user and order |
+| `"quantity": true` was accepted as 1 (Pydantic lax mode) | Attack list | Fixed: strict ints in the order request |
+| No real order status flow: every order stays `PENDING` forever | Review checklist | Open, needs a ticket for the restaurant side |

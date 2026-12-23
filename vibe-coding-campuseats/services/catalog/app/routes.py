@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -8,6 +10,9 @@ from app.errors import ApiError
 from app.models import MenuItem, Restaurant
 
 router = APIRouter(prefix="/restaurants", tags=["restaurants"])
+
+# Ids are Postgres INTEGER columns; larger values would crash the query.
+RestaurantId = Annotated[int, Path(gt=0, le=2_147_483_647)]
 
 
 class RestaurantOut(BaseModel):
@@ -46,7 +51,7 @@ def list_restaurants(db: Session = Depends(get_db)) -> list[Restaurant]:
         "available=false. Returns 404 RESTAURANT_NOT_FOUND for an unknown id."
     ),
 )
-def get_menu(restaurant_id: int, db: Session = Depends(get_db)) -> list[MenuItem]:
+def get_menu(restaurant_id: RestaurantId, db: Session = Depends(get_db)) -> list[MenuItem]:
     if db.get(Restaurant, restaurant_id) is None:
         raise ApiError(404, "RESTAURANT_NOT_FOUND", f"Restaurant {restaurant_id} not found.")
     return list(

@@ -1,5 +1,6 @@
 from collections import Counter
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header
 from pydantic import BaseModel, ConfigDict, Field
@@ -15,19 +16,20 @@ router = APIRouter(prefix="/orders", tags=["orders"])
 
 MAX_QUANTITY = 20
 MAX_LINES = 30
+MAX_ID = 2_147_483_647  # Postgres INTEGER
 
 
 class OrderLineIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    menu_item_id: int = Field(gt=0)
-    quantity: int = Field(ge=1, le=MAX_QUANTITY)
+    menu_item_id: int = Field(strict=True, gt=0, le=MAX_ID)
+    quantity: int = Field(strict=True, ge=1, le=MAX_QUANTITY)
 
 
 class OrderIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    restaurant_id: int = Field(gt=0)
+    restaurant_id: int = Field(strict=True, gt=0, le=MAX_ID)
     items: list[OrderLineIn] = Field(min_length=1, max_length=MAX_LINES)
 
 
@@ -51,7 +53,9 @@ class OrderOut(BaseModel):
     items: list[OrderItemOut]
 
 
-def current_user(x_user_id: int | None = Header(default=None)) -> int:
+def current_user(
+    x_user_id: Annotated[int | None, Header(gt=0, le=MAX_ID)] = None,
+) -> int:
     if x_user_id is None:
         raise ApiError(401, "UNAUTHORIZED", "Missing X-User-Id header.")
     return x_user_id
