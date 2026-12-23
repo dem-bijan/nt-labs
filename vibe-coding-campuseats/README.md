@@ -5,8 +5,8 @@ restaurant menus, place orders, get a confirmation.
 
 ```
 client ──► gateway (8000) ──► user (8001)          ──► user_db
-                          ├─► catalog (8002)       ──► catalog_db   (to build)
-                          ├─► order (8003)         ──► order_db     (to build)
+                          ├─► catalog (8002)       ──► catalog_db
+                          ├─► order (8003)         ──► order_db
                           └─► notification (8004)  ──► notify_db    (stretch)
                                      ▲
               order ── order.created ─┘  via RabbitMQ
@@ -17,9 +17,12 @@ client ──► gateway (8000) ──► user (8001)          ──► user_db
 | Path | What it is |
 | --- | --- |
 | `services/gateway/` | Checks the JWT and forwards `/api/<noun>/...` to the right service |
-| `services/user/` | Signup, login and JWT issuing — a complete example service |
+| `services/user/` | Signup, login and JWT issuing |
+| `services/catalog/` | Restaurants and menus (CE-1, CE-2) |
+| `services/order/` | Orders priced from catalog, order history (CE-3 to CE-5) |
 | `templates/service/` | The starting point for every new service |
-| `skills/` | Claude skills: `new-service` and `work-ticket` |
+| `skills/` | Claude skills: `new-service`, `work-ticket`, `api-contract-check` |
+| `docs/jira/` | The CE tickets, the contract check for CE-4 and the review |
 | `docs/ticket-template.md` | How to write a Jira ticket for this project |
 | `CLAUDE.md` | Architecture and conventions; load it into your Claude Project |
 | `docker-compose.yml` | Gateway, services, one Postgres per service, RabbitMQ |
@@ -62,8 +65,23 @@ TOKEN=$(curl -s -X POST localhost:8000/api/users/login \
 curl localhost:8000/api/users/me -H "Authorization: Bearer $TOKEN"
 ```
 
-Each service also serves interactive docs at `/docs`, for example
-<http://localhost:8001/docs> for the user service.
+Browse and order:
+
+```bash
+curl localhost:8000/api/restaurants/
+curl localhost:8000/api/restaurants/1/menu
+
+curl -X POST localhost:8000/api/orders/ -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"restaurant_id":1,"items":[{"menu_item_id":1,"quantity":2}]}'
+
+curl localhost:8000/api/orders/mine -H "Authorization: Bearer $TOKEN"
+```
+
+The order total is computed from catalog prices; a price in the request is
+rejected. Catalog's interactive docs are at <http://localhost:8002/docs>.
+User and order have no host port (see CLAUDE.md), so add a temporary
+`ports:` entry if you want their `/docs` page.
 
 ## How requests flow
 
@@ -81,7 +99,7 @@ Each service also serves interactive docs at `/docs`, for example
 
 - **`JWT_SECRET` error on `make up`:** you have not created `.env`
   (`cp .env.example .env`).
-- **Port already in use:** another program uses 8000, 8001 or 5432/5672;
+- **Port already in use:** another program uses 8000, 8002 or 5672;
   stop it or change the left-hand port in `docker-compose.yml`.
 - **Code changes do not show up in Docker:** run `make up` again; it rebuilds.
 - **Start from a clean database:** `docker compose down -v` deletes the
