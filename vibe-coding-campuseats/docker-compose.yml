@@ -1,0 +1,53 @@
+# CampusEats: one gateway, one service per folder in services/, one Postgres
+# database per service, and RabbitMQ for events.
+#
+# To add a service (e.g. catalog on port 8002), copy the `user` and `user-db`
+# entries below, rename them, change the port and DATABASE_URL, and add the
+# service to the gateway's depends_on if you like.
+
+services:
+  gateway:
+    build: ./services/gateway
+    ports:
+      - "8000:8000"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env and set JWT_SECRET}
+      USER_URL: http://user:8001
+      CATALOG_URL: http://catalog:8002
+      ORDER_URL: http://order:8003
+    depends_on:
+      - user
+
+  user:
+    build: ./services/user
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: postgresql+psycopg://campuseats:campuseats@user-db:5432/user_db
+      JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env and set JWT_SECRET}
+    depends_on:
+      user-db:
+        condition: service_healthy
+
+  user-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: campuseats
+      POSTGRES_PASSWORD: campuseats
+      POSTGRES_DB: user_db
+    volumes:
+      - user-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campuseats -d user_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"  # management UI: http://localhost:15672 (guest / guest)
+
+volumes:
+  user-db-data:

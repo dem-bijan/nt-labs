@@ -1,0 +1,12 @@
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[lint.per-file-ignores]
+# FastAPI's Depends()/Header() in argument defaults is the intended pattern.
+"**/app/routes.py" = ["B008"]
+
+[lint.isort]
+known-first-party = ["app"]
