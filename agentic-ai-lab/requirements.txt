@@ -1,0 +1,4 @@
+# Versions required by the lab handout (section 6.3)
+mcp==1.30.0
+requests==2.34.2
+streamlit==1.69.0

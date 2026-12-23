@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+    <style>
+      .box{fill:#fff;stroke:#333;stroke-width:1.4;rx:8}
+      .n8n{fill:#fdf1e6;stroke:#d9822b}
+      .agent{fill:#eaf2fd;stroke:#2b6cd9}
+      .mcp{fill:#eaf8ee;stroke:#2f9e4f}
+      .ext{fill:#f3f0fa;stroke:#6b4fbb}
+      .t{font-weight:bold}
+      .s{font-size:11px;fill:#444}
+      .ln{stroke:#444;stroke-width:1.3;fill:none;marker-end:url(#arr)}
+      .ro{stroke:#2f9e4f;stroke-width:1.6;fill:none;stroke-dasharray:5 3;marker-end:url(#arr)}
+      .rw{stroke:#c0392b;stroke-width:1.8;fill:none;marker-end:url(#arr)}
+    </style>
+  </defs>
+  <text x="20" y="28" font-size="18" class="t">Multi-agent customer support: components and tool permissions</text>
+  <text x="20" y="48" class="s">All services listen on 127.0.0.1 only. Customer identity comes from the Intake body (GUI selector), never from a model.</text>
+
+  <!-- GUI -->
+  <rect class="box ext" x="20" y="80" width="170" height="70" rx="8"/>
+  <text x="35" y="105" class="t">Streamlit GUI</text>
+  <text x="35" y="123" class="s">selector A/B, Send (new event)</text>
+  <text x="35" y="138" class="s">Replay same event, Test URL</text>
+  <path class="ln" d="M190,115 L240,115"/>
+  <text x="196" y="108" class="s">POST</text>
+
+  <!-- n8n frame -->
+  <rect x="240" y="70" width="560" height="470" rx="10" fill="#fffaf5" stroke="#d9822b" stroke-dasharray="6 4"/>
+  <text x="252" y="90" class="t" fill="#d9822b">n8n workflow (coordinator)</text>
+
+  <rect class="box n8n" x="255" y="100" width="150" height="55" rx="8"/>
+  <text x="265" y="122" class="t">Intake + Validate</text>
+  <text x="265" y="140" class="s">A/B, event, 1-500 chars; 400</text>
+
+  <rect class="box n8n" x="425" y="100" width="150" height="55" rx="8"/>
+  <text x="435" y="122" class="t">Recall History</text>
+  <text x="435" y="140" class="s">MCP Client node</text>
+
+  <rect class="box n8n" x="595" y="100" width="190" height="55" rx="8"/>
+  <text x="605" y="122" class="t">Intent classifier</text>
+  <text x="605" y="140" class="s">HTTP /api/chat, JSON format, T=0</text>
+  <path class="ln" d="M405,127 L425,127"/><path class="ln" d="M575,127 L595,127"/>
+
+  <rect class="box n8n" x="595" y="175" width="190" height="40" rx="8"/>
+  <text x="605" y="200" class="t">Parse + Switch (5 labels)</text>
+  <path class="ln" d="M690,155 L690,175"/>
+
+  <!-- order path -->
+  <rect class="box n8n" x="255" y="250" width="160" height="62" rx="8"/>
+  <text x="265" y="272" class="t">Order lookup</text>
+  <text x="265" y="289" class="s">ID from this message only;</text>
+  <text x="265" y="303" class="s">ask if missing; MCP Client</text>
+  <rect class="box agent" x="255" y="335" width="160" height="58" rx="8"/>
+  <text x="265" y="357" class="t">Order agent</text>
+  <text x="265" y="375" class="s">AI Agent + Ollama qwen3.5:2b</text>
+  <path class="ln" d="M335,312 L335,335"/>
+  <text x="265" y="410" class="s">Unavailable -> neutral reply</text>
+
+  <!-- knowledge -->
+  <rect class="box agent" x="440" y="250" width="160" height="58" rx="8"/>
+  <text x="450" y="272" class="t">Knowledge agent</text>
+  <text x="450" y="290" class="s">returns, damage, FAQ</text>
+
+  <!-- escalation -->
+  <rect class="box n8n" x="625" y="250" width="160" height="80" rx="8"/>
+  <text x="635" y="272" class="t">Escalation branch</text>
+  <text x="635" y="290" class="s">refund / person / unclear</text>
+  <text x="635" y="305" class="s">triage: frustration+summary</text>
+  <text x="635" y="320" class="s">MCP Client; never pays</text>
+
+  <path class="ln" d="M650,215 L335,250"/><path class="ln" d="M690,215 L520,250"/><path class="ln" d="M720,215 L705,250"/>
+  <text x="400" y="232" class="s">ORDER_STATUS</text><text x="560" y="240" class="s">FAQ / PRODUCT_ISSUE</text><text x="712" y="240" class="s">REFUND / ESCALATION</text>
+
+  <rect class="box n8n" x="425" y="440" width="190" height="55" rx="8"/>
+  <text x="435" y="462" class="t">Remember Turn -> Respond</text>
+  <text x="435" y="480" class="s">MCP Client; then {reply}</text>
+  <path class="ln" d="M335,393 L500,440"/><path class="ln" d="M520,308 L520,440"/><path class="ln" d="M705,330 L560,440"/>
+
+  <rect class="box n8n" x="640" y="440" width="150" height="55" rx="8"/>
+  <text x="650" y="462" class="t">Respond Retry (503)</text>
+  <text x="650" y="480" class="s">any MCP/model error</text>
+
+  <!-- MCP server -->
+  <rect class="box mcp" x="840" y="80" width="240" height="330" rx="10"/>
+  <text x="855" y="104" class="t">FastMCP server :3333/mcp</text>
+  <text x="855" y="130">get_order_status(customer, order)</text>
+  <text x="855" y="148" class="s">owner only, else "Unavailable"</text>
+  <text x="855" y="178">policy(topic)</text>
+  <text x="855" y="196" class="s">shipping / returns / damage</text>
+  <text x="855" y="226">recall(customer, question)</text>
+  <text x="855" y="244" class="s">WHERE customer=? then cosine</text>
+  <text x="855" y="274">remember(customer, event, q, r)</text>
+  <text x="855" y="292" class="s">UNIQUE(customer, event)</text>
+  <text x="855" y="322">request_review(customer, event)</text>
+  <text x="855" y="340" class="s">UNIQUE(customer, event), stable ref</text>
+  <text x="855" y="380" class="s">SQLite: orders, turns(+vectors), cases</text>
+  <text x="855" y="396" class="s">all-minilm via Ollama /api/embed</text>
+
+  <!-- permission lines -->
+  <path class="rw" d="M500,100 L500,62 L826,62 L826,226 L843,226"/>
+  <path class="rw" d="M255,290 L245,290 L245,528 L818,528 L818,134 L843,134"/>
+  <path class="rw" d="M785,310 L843,322"/>
+  <path class="rw" d="M520,495 L520,515 L810,515 L810,276 L843,276"/>
+  <path class="ro" d="M415,364 L834,364 L834,184 L843,184"/>
+  <path class="ro" d="M600,285 L612,285 L612,345 L830,345 L830,178 L843,178"/>
+
+  <!-- legend -->
+  <rect x="20" y="560" width="1060" height="145" rx="8" fill="#fafafa" stroke="#bbb"/>
+  <text x="35" y="585" class="t">Tool permissions</text>
+  <line x1="35" y1="605" x2="85" y2="605" class="rw"/><text x="95" y="609">Regular MCP Client node, called by the workflow with the customer from Intake (identity, order lookup, memory, writes)</text>
+  <line x1="35" y1="630" x2="85" y2="630" class="ro"/><text x="95" y="634">MCP Client Tool exposed to an AI Agent with "selected tools" = policy only (read-only, no customer data)</text>
+  <text x="35" y="660">Order agent: policy only (shipping).  Knowledge agent: policy only (returns, damage).  Classifier and triage: no tools.</text>
+  <text x="35" y="680">No agent can call get_order_status, recall, remember or request_review, so no model can choose whose data is read or written.</text>
+  <text x="35" y="698" class="s">Recalled history is passed to agents as untrusted text. No component can issue a payment.</text>
+</svg>
