@@ -17,6 +17,7 @@ services:
       ORDER_URL: http://order:8003
     depends_on:
       - user
+      - catalog
 
   user:
     build: ./services/user
@@ -43,6 +44,30 @@ services:
       timeout: 3s
       retries: 20
 
+  catalog:
+    build: ./services/catalog
+    ports:
+      - "8002:8002"
+    environment:
+      DATABASE_URL: postgresql+psycopg://campuseats:campuseats@catalog-db:5432/catalog_db
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+
+  catalog-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: campuseats
+      POSTGRES_PASSWORD: campuseats
+      POSTGRES_DB: catalog_db
+    volumes:
+      - catalog-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campuseats -d catalog_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   rabbitmq:
     image: rabbitmq:3-management-alpine
     ports:
@@ -51,3 +76,4 @@ services:
 
 volumes:
   user-db-data:
+  catalog-db-data:
