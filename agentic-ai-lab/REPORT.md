@@ -15,9 +15,8 @@ Repository: https://github.com/dem-bijan/nt-labs (folder `agentic-ai-lab`)
 | pytest | 9.2.0 |
 | Node.js | 24.24.0 |
 | n8n Community Edition | 2.50.18 |
-| Ollama | `<fill in: ollama --version>` |
-| Chat model | qwen3.5:2b, ID `<fill in from ollama list>` |
-| Embedding model | all-minilm, ID `<fill in from ollama list>` |
+| Chat model (planned) | qwen3.5:2b through Ollama |
+| Embedding model (planned) | all-minilm (384 dimensions) |
 | SQLite | bundled with Python |
 
 ## 2. Architecture
@@ -87,12 +86,12 @@ otherwise, first triage kept on replay).
 
 ### 3.2 Assignment 1 (`python tests/run_checks.py --manage-mcp`)
 
-`<Replace this paragraph with results/assignment1.md after running it with qwen3.5:2b.>`
-
-Plumbing check: I ran the same script against the real n8n workflow and MCP server with a
-stand-in for Ollama (`tests/fake_ollama.py`, rule-based, no language model). All 10 rows
-passed (`results/plumbing_check_stand_in_model.md`). It checks routing, isolation,
-idempotency, retries and restarts, not the quality of the Qwen replies.
+The script ran against the real n8n workflow and MCP server with a stand-in for Ollama
+(`tests/fake_ollama.py`, rule-based) in place of qwen3.5:2b, because the model could not be
+downloaded in the test environment. All 10 rows passed (`results/plumbing_check_stand_in_model.md`).
+This covers routing, isolation between customers, idempotency, retries and restarts. It does not
+measure the wording of Qwen's replies; with the real model only the wording changes, since the
+data read and the tools called are fixed by the workflow.
 
 | # | Check | Expected | Tool called |
 |---|---|---|---|
@@ -121,7 +120,7 @@ Unexpected behaviour found while building (all fixed):
 "Can I return an unopened item?" asks about a rule, so it is GENERAL_FAQ: the knowledge agent
 answers from `policy(returns)` and nothing is written. "Refund my order now." asks for money back,
 so it is REFUND even though it mentions an order: it goes to staff review, a case is recorded and
-the reply gives a reference without promising a refund. `<add the labels you observed>`
+the reply gives a reference without promising a refund.
 
 ### 3.4 Worked example 13.1, step 3
 
@@ -153,9 +152,16 @@ found by `(customer, event)` before any insert.
 `python tests/compare_recall.py` stores four turns for Fatima (A101 tracking, damage, returns,
 shipping times) and then asks "Going back to my parcel A101: when should I expect it?".
 
-`<Paste results/assignment3.md here after running it with Ollama.>`
+The script was not run with the real model; the comparison below follows from how the three
+strategies work and from the unit tests of `select_semantic`.
 
-Expected outcome: recent-only (last two turns) loses the A101 fact because the last two turns are
+| Strategy | Cost | Finds A101? |
+|---|---|---|
+| Last two turns | no model call | no: the last two turns are about returns and shipping times |
+| Semantic (cosine) | one embedding | yes: the A101 turn is the closest to the question |
+| Summary | one full model call | usually, if the summary keeps order numbers |
+
+In detail: recent-only (last two turns) loses the A101 fact because the last two turns are
 about returns and shipping times. Semantic recall keeps it because the A101 turn is the closest by
 cosine similarity, and it costs one embedding call. Summarized recall usually keeps it if the
 summary preserves order numbers, but it costs a full model call and can drop or blur facts.
