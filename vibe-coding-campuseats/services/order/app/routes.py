@@ -3,7 +3,8 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, Header
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
 
 from app.catalog import CatalogClient, get_catalog
 from app.db import get_db
@@ -102,3 +103,18 @@ def create_order(
     db.commit()
     return order
 
+
+@router.get(
+    "/mine",
+    response_model=list[OrderOut],
+    summary="My orders",
+    description="Returns the calling user's orders with their status, newest first.",
+)
+def my_orders(user_id: int = Depends(current_user), db: Session = Depends(get_db)) -> list[Order]:
+    query = (
+        select(Order)
+        .where(Order.user_id == user_id)
+        .options(selectinload(Order.items))
+        .order_by(Order.created_at.desc(), Order.id.desc())
+    )
+    return list(db.scalars(query))
